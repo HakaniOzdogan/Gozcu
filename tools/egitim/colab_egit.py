@@ -56,7 +56,7 @@ PARCA = 45_000_000      # Colab CLI upload (contents API) ~50 MB üstünde 500 h
 
 def parcali_yukle(oturum: str, yerel: Path, uzak: str) -> bool:
     """Büyük dosyayı 45 MB parçalara bölüp yükler, uzakta birleştirir; boyut tutmazsa False."""
-    klasor = PAKET / f"parca_{yerel.name}"
+    klasor = PAKET / f"parca_{oturum}_{yerel.name}"   # 07/10: oturuma özel (paralel yüklemeler birbirinin parçasını silmesin)
     klasor.mkdir(parents=True, exist_ok=True)
     for eski in klasor.glob("*"):
         eski.unlink()

@@ -90,9 +90,31 @@ svg text { fill: var(--muted); font-size: 11px; }
   justify-content: center; text-align: center; color: var(--ink-2); position: relative; overflow: hidden; background: var(--surface-2); }
 .birak.uzerinde { border-color: var(--accent); }
 .birak canvas, .birak video { max-width: 100%; max-height: 560px; display: block; }
-.sahne { position: relative; display: none; max-width: 100%; }
-.sahne video { width: 100%; height: auto; }
+/* sahne genişliği video oranından hesaplanır (--oran = en/boy): video ve kutu katmanı hep aynı kutuyu kaplar */
+.sahne { --yuks: 560px; position: relative; display: none; width: min(100%, calc(var(--yuks) * var(--oran, 1.778))); }
+.birak .sahne video { width: 100%; height: auto; max-height: none; transform: scaleX(-1); }   /* ayna görünümü; kutular JS'te aynalanır */
 .sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* büyük görünüm: canlı test kartı pencereyi kaplar (tarayıcı tam ekranı değil) */
+#canliKart.buyuk { position: fixed; inset: 0; z-index: 30; margin: 0; border-radius: 0; overflow: auto; display: flex; flex-direction: column; }
+#canliKart.buyuk .canli { flex: 1; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0; }
+#canliKart.buyuk .birak { min-height: 0; height: 100%; }
+#canliKart.buyuk .sahne { --yuks: calc(100vh - 150px); }
+#canliKart.buyuk #tuval { max-height: calc(100vh - 150px); }
+.yan { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.yan h2 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.yan h2 button { padding: 3px 9px; font-size: 12px; }
+.yan h2 button:first-of-type { margin-left: auto; }
+.sayaclar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.sayaclar div { background: var(--surface-2); border-radius: 6px; padding: 7px 10px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.sayaclar .toplam { grid-column: 1 / -1; font-weight: 650; }
+.kayit { list-style: none; margin: 0; font: 12.5px/1.45 ui-monospace, Consolas, monospace; max-height: 340px; overflow: auto;
+  background: var(--surface-2); border-radius: 6px; padding: 6px 10px; }
+#canliKart.buyuk .kayit { max-height: none; flex: 1; }
+#canliKart.buyuk .yan { overflow: hidden; }
+.kayit li { padding: 2px 0; border-bottom: 1px solid var(--grid); }
+.kayit li:last-child { border-bottom: 0; }
+.kayit time { color: var(--muted); margin-right: 6px; }
+.kayit .kayip { color: var(--muted); }
 .kontroller { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
 .tespitler { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .tespitler li { display: flex; justify-content: space-between; background: var(--surface-2); padding: 7px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
@@ -107,6 +129,50 @@ svg text { fill: var(--muted); font-size: 11px; }
   .cubuk { grid-template-columns: 110px 1fr 84px; }
 }
 @media print { header button, header select, #canliKart { display: none; } .kart { break-inside: avoid; } }
+
+/* ---------- avcı modu: hedef izleme konsolu (her temada koyu) ---------- */
+#avci { --hud: #3dff8f; --hc: color-mix(in srgb, var(--hud) 30%, transparent); position: fixed; inset: 0; z-index: 50; background: #04070a; color: var(--hud);
+  font: 12.5px/1.4 ui-monospace, Consolas, monospace; display: grid; grid-template-columns: 260px minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); }
+#avci[hidden] { display: none; }
+#avci .av-ust { background: #04070a; color: var(--hud); grid-column: 1 / -1; display: flex; gap: 18px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--hc); letter-spacing: .06em; flex-wrap: wrap; }
+#avci .av-ust b { font-size: 14px; letter-spacing: .14em; }
+#avci .av-ust span { opacity: .8; }
+#avci .av-ust #avKapat { margin-left: auto; }
+#avci button, #avci select { background: transparent; color: var(--hud); border: 1px solid color-mix(in srgb, var(--hud) 50%, transparent); border-radius: 3px; padding: 4px 10px; font: inherit; cursor: pointer; }
+#avci select option { background: #04070a; }
+#avci button:hover { background: color-mix(in srgb, var(--hud) 15%, transparent); }
+.av-panel { overflow: auto; padding: 6px 14px 12px; min-height: 0; }
+.av-sol { border-right: 1px solid var(--hc); }
+.av-sag { border-left: 1px solid var(--hc); display: flex; flex-direction: column; overflow: hidden; }
+.av-panel h3 { font-size: 11px; letter-spacing: .12em; margin: 14px 0 8px; opacity: .75; font-weight: 600; border-bottom: 1px dashed var(--hc); padding-bottom: 4px; display: flex; justify-content: space-between; }
+.av-panel label { display: block; margin: 8px 0; }
+.av-panel label output { float: right; }
+.av-panel input[type=range] { width: 100%; accent-color: var(--hud); }
+.av-panel input[type=checkbox] { accent-color: var(--hud); margin: 0 6px 0 0; vertical-align: -2px; }
+.av-panel select { width: 100%; margin-top: 4px; }
+.av-tus { margin-top: 16px; opacity: .6; font-size: 11.5px; line-height: 1.6; }
+.av-sahne-kap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 10px; gap: 8px; }
+.av-sahne { position: relative; width: min(100%, calc((100vh - 120px) * var(--oran, 1.778))); cursor: crosshair; }
+.av-sahne video { display: block; width: 100%; height: auto; filter: contrast(1.08) saturate(.85); }
+.av-sahne.ayna video { transform: scaleX(-1); }
+.av-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.av-durum { font-size: 15px; letter-spacing: .1em; min-height: 22px; text-align: center; }
+.av-liste-kap { overflow: auto; max-height: 55%; flex-shrink: 0; }
+.av-liste { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.av-liste th { text-align: left; font-weight: 600; opacity: .6; font-size: 10.5px; padding: 3px 4px; position: sticky; top: 0; background: #04070a; }
+.av-liste td { padding: 4px; border-top: 1px solid color-mix(in srgb, var(--hud) 12%, transparent); white-space: nowrap; }
+.av-liste tbody tr { cursor: pointer; }
+.av-liste tbody tr:hover { background: color-mix(in srgb, var(--hud) 10%, transparent); }
+.av-liste tr.secili { background: color-mix(in srgb, #ff3b3b 25%, transparent); color: #fff; }
+.av-liste tr.kayip { opacity: .4; }
+.av-cubuk { display: inline-block; width: 38px; height: 6px; background: color-mix(in srgb, var(--hud) 20%, transparent); margin-right: 5px; vertical-align: 1px; }
+.av-cubuk i { display: block; height: 100%; background: var(--hud); }
+.av-bos { opacity: .5; padding: 8px 4px; }
+.av-kayit { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; font-size: 11.5px; }
+.av-kayit li { padding: 2px 0; }
+.av-kayit time { opacity: .55; margin-right: 6px; }
+.av-kayit .kayip { opacity: .5; }
+@media (max-width: 1000px) { #avci { grid-template-columns: 1fr; grid-template-rows: none; overflow: auto; } .av-sol, .av-sag { border: 0; } .av-sahne { width: 100%; } }
 </style>
 </head>
 <body>
@@ -182,14 +248,15 @@ function yorumlar(r) {
   const out = [];
   const s = Object.entries(r.siniflar).sort((a, b) => a[1].map50_95 - b[1].map50_95);
   out.push(`Test setinde (${r.test_goruntu} görüntü) <b>mAP50-95 ${f3(r.ozet.map50_95)}</b>, mAP50 ${f3(r.ozet.map50)}; precision ${yuzde(r.ozet.precision)}, recall ${yuzde(r.ozet.recall)}.`);
-  out.push(`En güçlü sınıf <b>${s[s.length - 1][0]}</b> (${f3(s[s.length - 1][1].map50_95)}), en zayıf sınıf <b>${s[0][0]}</b> (${f3(s[0][1].map50_95)}).`);
+  if (r.gecici) out.push(`<b>Geçici rapor:</b> değerler eğitimin doğrulama setinden (en iyi epoch). Test seti ölçümü sürüyor; bitince bu sayfa tam raporla değişir.`);
+  if (s.length) out.push(`En güçlü sınıf <b>${s[s.length - 1][0]}</b> (${f3(s[s.length - 1][1].map50_95)}), en zayıf sınıf <b>${s[0][0]}</b> (${f3(s[0][1].map50_95)}).`);
   const km = r.karisiklik, n = r.sinif_adlari.length;
   let enKar = null;
   for (let t = 0; t < n; t++) {
     const top = km.reduce((a, row) => a + row[t], 0) || 1;
     for (let p = 0; p < n; p++) if (p !== t && (!enKar || km[p][t] / top > enKar.o)) enKar = { o: km[p][t] / top, t, p };
   }
-  if (enKar) out.push(`En sık karışıklık: gerçek <b>${r.sinif_adlari[enKar.t]}</b> nesnelerinin ${yuzde(enKar.o)}'i <b>${r.sinif_adlari[enKar.p]}</b> sanılıyor.`);
+  if (enKar && enKar.o > 0) out.push(`En sık karışıklık: gerçek <b>${r.sinif_adlari[enKar.t]}</b> nesnelerinin ${yuzde(enKar.o)}'i <b>${r.sinif_adlari[enKar.p]}</b> sanılıyor.`);
   const b = r.hatalar.boyut, k = b.kucuk.toplam ? b.kucuk.bulunan / b.kucuk.toplam : null;
   if (k !== null) out.push(`Küçük nesnelerin ${yuzde(k)}'i yakalanıyor (büyüklerde ${yuzde(b.buyuk.bulunan / (b.buyuk.toplam || 1))}).`);
   const sg = Object.values(r.saglamlik || {});
@@ -200,7 +267,7 @@ function yorumlar(r) {
       (zayif.length ? `; zayıf kalanlar: ${zayif.join(", ")}.` : `; hiçbir bozulmada başarım %75'in altına düşmüyor.`));
   }
   const g = r.hiz.find(h => h.cihaz !== "cpu");
-  if (g) out.push(`Hız: ${r.gpu} üzerinde ${g.ms} ms/görüntü (~${g.fps} FPS), işlemcide ${r.hiz.find(h => h.cihaz === "cpu").ms} ms.`);
+  if (g && r.hiz.find(h => h.cihaz === "cpu")) out.push(`Hız: ${r.gpu} üzerinde ${g.ms} ms/görüntü (~${g.fps} FPS), işlemcide ${r.hiz.find(h => h.cihaz === "cpu").ms} ms.`);
   return out;
 }
 
@@ -220,7 +287,7 @@ function ciz(r, tum) {
     <div><small>Precision</small><b>${yuzde(r.ozet.precision)}</b><em>tespitlerin doğru olanı</em></div>
     <div><small>Recall</small><b>${yuzde(r.ozet.recall)}</b><em>nesnelerin bulunanı</em></div>
     <div><small>Sağlamlık</small><b>${ortKor === null ? "—" : yuzde(ortKor)}</b><em>bozulmalarda korunan başarım</em></div>
-    <div><small>Hız (${g ? "GPU" : "CPU"})</small><b>${(g || c).ms} ms</b><em>tek kare gecikmesi · ~${(g || c).fps} FPS${g ? ` · CPU ${c.ms} ms` : ""}</em></div>
+    ${g || c ? `<div><small>Hız (${g ? "GPU" : "CPU"})</small><b>${(g || c).ms} ms</b><em>tek kare gecikmesi · ~${(g || c).fps} FPS${g && c ? ` · CPU ${c.ms} ms` : ""}</em></div>` : `<div><small>Hız</small><b>—</b><em>ölçülüyor</em></div>`}
   </section>`;
 
   if (tum.length > 1) {
@@ -296,10 +363,16 @@ function ciz(r, tum) {
   // canlı test
   h += `<section class="kart" id="canliKart"><h2>Canlı test</h2><p class="alt">Bir fotoğraf sürükleyin / seçin ya da kamerayı açıp telefon ekranındaki bir görüntüyü gösterin. Model: <b>${r.ad}</b>.</p>
     <div class="kontroller"><input type="file" id="dosya" accept="image/*" hidden>
-      <button onclick="$('#dosya').click()">Fotoğraf seç</button><button id="kameraBtn">Kamerayı aç</button>
-      <label>Güven eşiği <input type="range" id="esik" min="0.05" max="0.9" step="0.05" value="0.25"> <span id="esikDeger">0.25</span></label></div>
+      <button onclick="$('#dosya').click()">Fotoğraf seç</button><button id="kameraBtn">Kamerayı aç</button><button id="buyutBtn" title="Çift tıklama da olur · küçültmek için Esc">Büyüt</button><button id="avciBtn" title="Hedef izleme konsolu">Avcı modu</button>
+      <label>Güven eşiği <input type="range" id="esik" min="0.05" max="0.9" step="0.05" value="0.25"> <span id="esikDeger">0.25</span></label>
+      <label title="Küçük giriş daha hızlıdır; çok uzaktaki küçük cisimlerde tespit zayıflayabilir">Kamera girişi <select id="kameraPx"></select></label>
+      <label title="Kutuları cismin hızına göre gecikme kadar ileri taşır"><input type="checkbox" id="ongoru"> Hareket öngörüsü</label></div>
     <div class="canli"><div class="birak" id="birak"><span id="birakYazi">Görüntüyü buraya bırakın</span><div class="sahne" id="sahne"><video id="video" playsinline muted></video><canvas id="katman"></canvas></div><canvas id="tuval" hidden></canvas></div>
-      <div><h2 style="font-size:14px">Tespitler <span id="sure" style="color:var(--ink-2);font-weight:400"></span></h2><ul class="tespitler" id="tespitler"><li style="color:var(--muted)">Henüz görüntü yok</li></ul></div></div>
+      <div class="yan">
+        <div><h2>Şu an <span id="sure" style="color:var(--ink-2);font-weight:400"></span></h2><ul class="tespitler" id="tespitler"><li style="color:var(--muted)">Henüz görüntü yok</li></ul></div>
+        <div><h2>Farklı cisim</h2><div class="sayaclar" id="sayaclar"></div></div>
+        <div style="display:flex;flex-direction:column;min-height:0;flex:1"><h2>Kayıt <button id="kayitIndir">İndir</button><button id="kayitTemizle">Temizle</button></h2><ol class="kayit" id="kayit"></ol></div>
+      </div></div>
   </section>`;
 
   $("#icerik").innerHTML = h;
@@ -356,7 +429,20 @@ function canliKur() {
   birak.ondragover = e => { e.preventDefault(); birak.classList.add("uzerinde"); };
   birak.ondragleave = () => birak.classList.remove("uzerinde");
   birak.ondrop = e => { e.preventDefault(); birak.classList.remove("uzerinde"); const f = e.dataTransfer.files[0]; if (f) dosyaYukle(f); };
+  hizKontrolYaz();
+  $("#kameraPx").onchange = e => { AVCI.ayar.kameraPx = e.target.value; avciKaydet(); if ($("#avci")) avciUygula(); };
+  $("#ongoru").onchange = e => { AVCI.ayar.ongoru = e.target.checked; avciKaydet(); if ($("#avci")) avciUygula(); };
   $("#kameraBtn").onclick = kamera;
+  $("#buyutBtn").onclick = buyut;
+  $("#avciBtn").onclick = avciAc;
+  birak.ondblclick = buyut;
+  $("#kayitTemizle").onclick = () => { izSifirla(); sayaclariYaz(); };
+  $("#kayitIndir").onclick = () => {
+    const metin = [...$("#kayit").children].reverse().map(li => li.textContent).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([metin], { type: "text/plain" }));
+    a.download = `gozcu_${RAPOR.ad}_kayit_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`; a.click();
+  };
+  izSifirla(); sayaclariYaz();
   if (akis) { akis.getTracks().forEach(t => t.stop()); akis = null; }
 }
 function dosyaYukle(f) {
@@ -364,17 +450,18 @@ function dosyaYukle(f) {
   const im = new Image(); im.onload = () => { gorsel = im; tahmin(im); }; im.src = URL.createObjectURL(f);
 }
 // Model görüntüyü zaten imgsz'e (ör. 640) küçültür; tam boy göndermek yalnızca kodlama/aktarım süresi ekler.
-async function istekGonder(kaynak, w, h) {
-  const olcek = Math.min(1, (RAPOR.imgsz || 640) / Math.max(w, h));
+// px: modelden küçük giriş boyutu (kamerada hız için); 0 → modelin kendi boyutu.
+async function istekGonder(kaynak, w, h, ek = "", px = 0) {
+  const olcek = Math.min(1, (px || RAPOR.imgsz || 640) / Math.max(w, h));
   const gw = Math.round(w * olcek), gh = Math.round(h * olcek);
+  const t0 = performance.now();   // karenin yakalandığı an: öngörü bu andan ileri taşır
   const gecici = document.createElement("canvas"); gecici.width = gw; gecici.height = gh;
   gecici.getContext("2d").drawImage(kaynak, 0, 0, gw, gh);
   const blob = await new Promise(r => gecici.toBlob(r, "image/jpeg", 0.8));
-  const t0 = performance.now();
-  const yanit = await fetch(`/api/tahmin?rapor=${encodeURIComponent(RAPOR.ad)}&conf=${$("#esik").value}`, { method: "POST", body: blob });
+  const yanit = await fetch(`/api/tahmin?rapor=${encodeURIComponent(RAPOR.ad)}&conf=${$("#esik").value}${AVCI.acik ? "&iou=" + AVCI.ayar.iou : ""}${px ? "&imgsz=" + px : ""}${ek}`, { method: "POST", body: blob });
   const cevap = await yanit.json();
   if (!yanit.ok) throw new Error(cevap.hata);
-  cevap.tur_ms = performance.now() - t0;
+  cevap.t_kare = t0; cevap.tur_ms = performance.now() - t0;
   // kutuları kaynak görüntünün piksel uzayına geri ölçekle
   cevap.kutular.forEach(k => { k.x1 /= olcek; k.y1 /= olcek; k.x2 /= olcek; k.y2 /= olcek; });
   return cevap;
@@ -387,7 +474,7 @@ function kutulariCiz(ctx, kutular, w) {
   kutular.forEach(k => {
     const renk = cs.getPropertyValue(`--s${(k.sinif % 5) + 1}`).trim();
     ctx.strokeStyle = renk; ctx.lineWidth = kal; ctx.strokeRect(k.x1, k.y1, k.x2 - k.x1, k.y2 - k.y1);
-    const yazi = `${k.ad} ${(k.guven * 100).toFixed(0)}%`, gw = ctx.measureText(yazi).width + 10, gh = px + 6;
+    const yazi = `${k.id != null ? "#" + k.id + " " : ""}${k.ad} ${(k.guven * 100).toFixed(0)}%`, gw = ctx.measureText(yazi).width + 10, gh = px + 6;
     const ty = k.y1 > gh ? k.y1 : k.y1 + gh;
     ctx.fillStyle = renk; ctx.fillRect(k.x1 - kal / 2, ty - gh, gw, gh); ctx.fillStyle = "#fff"; ctx.fillText(yazi, k.x1 + 5, ty - 3);
   });
@@ -395,7 +482,7 @@ function kutulariCiz(ctx, kutular, w) {
 
 function listeyiYaz(kutular) {
   $("#tespitler").innerHTML = kutular.length ? [...kutular].sort((a, b) => b.guven - a.guven).map(k =>
-    `<li><span><span class="nokta" style="background:${RENK(k.sinif)}"></span>${k.ad}</span><span>${(k.guven * 100).toFixed(1)}%</span></li>`).join("")
+    `<li><span><span class="nokta" style="background:${RENK(k.sinif)}"></span>${k.id != null ? `<b>#${k.id}</b> ` : ""}${k.ad}</span><span>${(k.guven * 100).toFixed(1)}%</span></li>`).join("")
     : `<li style="color:var(--muted)">Eşiğin üstünde tespit yok</li>`;
 }
 
@@ -411,9 +498,44 @@ async function tahmin(im) {
   kutulariCiz(ctx, cevap.kutular, w);
   $("#sure").textContent = `· model ${cevap.sure_ms} ms · toplam ${Math.round(cevap.tur_ms)} ms`;
   listeyiYaz(cevap.kutular);
+  const say = {}; cevap.kutular.forEach(k => say[k.ad] = (say[k.ad] || 0) + 1);
+  kayitEkle(`Fotoğraf (eşik ${(+$("#esik").value).toFixed(2)}): ` + (Object.keys(say).length ? Object.entries(say).map(([a, n]) => `${n} ${a}`).join(", ") : "tespit yok"));
 }
 
-// Kamera: video kendi hızında (akıcı) oynar; kutular üstteki saydam katmanda, her cevap geldikçe güncellenir.
+// ---------- gecikme telafisi (hareket öngörüsü) ----------
+// Cevaptaki kutular gönderilen karenin anını (t_kare) gösterir; ekrandaki video o andan tur_ms kadar ileridedir.
+// Her kimliğin merkez/boyut hızını ardışık cevaplardan kestirip kutuları ekranın şu anına taşırız.
+const ONGORU = new Map();   // id → { t, cx, cy, w, h, vx, vy, vw, vh }   (hızlar px/ms)
+const EN_COK_ONGORU_MS = 600;
+function ongoruGuncelle(cevap) {
+  const t = cevap.t_kare;
+  for (const k of cevap.kutular) {
+    if (k.id == null) continue;
+    const cx = (k.x1 + k.x2) / 2, cy = (k.y1 + k.y2) / 2, w = k.x2 - k.x1, h = k.y2 - k.y1, o = ONGORU.get(k.id);
+    const y = { t, cx, cy, w, h, vx: 0, vy: 0, vw: 0, vh: 0 };
+    if (o && t - o.t > 0 && t - o.t < 1000) {
+      const dt = t - o.t, a = 0.6;   // üstel yumuşatma: kutu titremesini bastırır, yön değişimine yine çabuk uyar
+      y.vx = a * (cx - o.cx) / dt + (1 - a) * o.vx; y.vy = a * (cy - o.cy) / dt + (1 - a) * o.vy;
+      y.vw = a * (w - o.w) / dt + (1 - a) * o.vw;   y.vh = a * (h - o.h) / dt + (1 - a) * o.vh;
+    }
+    ONGORU.set(k.id, y);
+  }
+  for (const [id, o] of ONGORU) if (t - o.t > 2000) ONGORU.delete(id);
+}
+function ongor(cevap, simdi) {
+  const dt = Math.min(EN_COK_ONGORU_MS, Math.max(0, simdi - cevap.t_kare));
+  return cevap.kutular.map(k => {
+    const o = k.id != null && ONGORU.get(k.id);
+    if (!o || o.t !== cevap.t_kare) return k;
+    const sinir = Math.max(o.w, o.h), kirp = v => Math.max(-sinir, Math.min(sinir, v));   // kimlik karışırsa kutu fırlamasın
+    const cx = o.cx + kirp(o.vx * dt), cy = o.cy + kirp(o.vy * dt);
+    const w = Math.max(4, o.w + kirp(o.vw * dt) / 2), h = Math.max(4, o.h + kirp(o.vh * dt) / 2);
+    return { ...k, x1: cx - w / 2, x2: cx + w / 2, y1: cy - h / 2, y2: cy + h / 2 };
+  });
+}
+
+// Kamera: video kendi hızında (akıcı) oynar; kutular üstteki saydam katmanda her ekran karesinde (rAF) çizilir,
+// öngörü açıksa son cevaptan bu yana geçen süre kadar ileri taşınarak.
 // Aynı anda tek istek: model yavaşsa kareler kuyrukta birikmez, en güncel kare gönderilir.
 async function kamera() {
   const bt = $("#kameraBtn"), v = $("#video"), katman = $("#katman");
@@ -427,21 +549,348 @@ async function kamera() {
   bt.textContent = "Kamerayı kapat"; bt.classList.add("aktif");
   $("#tuval").hidden = true; $("#birakYazi").style.display = "none"; $("#sahne").style.display = "block";
   katman.width = v.videoWidth; katman.height = v.videoHeight;
+  $("#sahne").style.setProperty("--oran", v.videoWidth / v.videoHeight);
   const ctx = katman.getContext("2d"), zamanlar = [];
+  izSifirla(); sayaclariYaz(); kayitEkle(`Kamera açıldı · model ${RAPOR.ad}`);
+  AVCI.son.clear(); AVCI.yoksay.clear(); AVCI.hedef = null; AVCI.kilitBas = null; ONGORU.clear();
+  let ilk = true, son = null, yeni = false;
+  const ciz = () => {
+    if (!akis) return;
+    if (son) {
+      const goster = { ...son, kutular: AVCI.ayar.ongoru ? ongor(son, performance.now()) : son.kutular };
+      if (AVCI.acik) avciCiz(goster, yeni);
+      else {
+        ctx.clearRect(0, 0, katman.width, katman.height);
+        const W = katman.width;   // video aynalı gösteriliyor: kutuları da aynala (yazılar düz kalsın diye tuvali değil koordinatları çevir)
+        kutulariCiz(ctx, goster.kutular.map(k => ({ ...k, x1: W - k.x2, x2: W - k.x1 })), W);
+      }
+      yeni = false;
+    }
+    requestAnimationFrame(ciz);
+  };
+  requestAnimationFrame(ciz);
   while (akis) {
     if (!v.videoWidth) { await new Promise(r => setTimeout(r, 30)); continue; }
     let cevap;
-    try { cevap = await istekGonder(v, v.videoWidth, v.videoHeight); }
+    try { cevap = await istekGonder(v, v.videoWidth, v.videoHeight, "&iz=1" + (ilk ? "&sifirla=1" : ""), +AVCI.ayar.kameraPx); ilk = false; }
     catch (err) { $("#tespitler").innerHTML = `<li style="color:var(--bad)">Hata: ${err.message}</li>`; await new Promise(r => setTimeout(r, 500)); continue; }
     if (!akis) break;
-    ctx.clearRect(0, 0, katman.width, katman.height);
-    kutulariCiz(ctx, cevap.kutular, katman.width);
+    ongoruGuncelle(cevap); son = cevap; yeni = true;
     zamanlar.push(performance.now()); while (zamanlar.length > 15) zamanlar.shift();
     const fps = zamanlar.length > 1 ? (zamanlar.length - 1) * 1000 / (zamanlar[zamanlar.length - 1] - zamanlar[0]) : 0;
     $("#sure").textContent = `· tespit ${fps.toFixed(1)} FPS · model ${cevap.sure_ms} ms · toplam ${Math.round(cevap.tur_ms)} ms`;
     listeyiYaz(cevap.kutular);
+    izGuncelle(cevap.kutular);
   }
   ctx.clearRect(0, 0, katman.width, katman.height);
+  for (const [id, z] of IZ.kimlik) if (!z.kayip) { z.kayip = true; kayitEkle(`#${id} ${sinifi(z)} — ${((z.son - z.ilk) / 1000).toFixed(1)} sn görüldü`, "kayip"); }
+  kayitEkle(`Kamera kapandı · ${IZ.kimlik.size} farklı cisim`);
+  if (AVCI.acik) avciCiz(null);
+  sayaclariYaz();
+}
+
+// ---------- büyük görünüm ----------
+function buyut() {
+  const kart = $("#canliKart"), acik = kart.classList.toggle("buyuk");
+  $("#buyutBtn").textContent = acik ? "Küçült" : "Büyüt";
+  document.body.style.overflow = acik ? "hidden" : "";
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && $("#canliKart")?.classList.contains("buyuk")) buyut(); });
+
+// ---------- iz kaydı: farklı cisim sayımı (ByteTrack kimlikleri) ----------
+// Bir kimliğin sınıfı, görüldüğü karelerdeki oy çokluğuyla belirlenir; 1,5 sn görünmezse "kayboldu" yazılır.
+const KAYIP_MS = 1500;
+let IZ = { kimlik: new Map() };
+function izSifirla() { IZ = { kimlik: new Map() }; if ($("#kayit")) $("#kayit").innerHTML = ""; }
+const sinifi = z => Object.entries(z.oy).sort((a, b) => b[1] - a[1])[0][0];
+function kayitEkle(metin, sinif = "") {
+  const ol = $("#kayit"); if (!ol) return;
+  const li = document.createElement("li"); if (sinif) li.className = sinif;
+  li.innerHTML = `<time>${new Date().toLocaleTimeString("tr-TR")}</time>`; li.append(metin);
+  ol.prepend(li); while (ol.children.length > 300) ol.lastChild.remove();
+  const av = $("#avKayit"); if (av) { av.prepend(li.cloneNode(true)); while (av.children.length > 300) av.lastChild.remove(); }
+}
+function izGuncelle(kutular) {
+  const simdi = performance.now();
+  for (const k of kutular) {
+    if (k.id == null) continue;
+    let z = IZ.kimlik.get(k.id);
+    if (!z) {
+      z = { ilk: simdi, son: simdi, oy: {}, enGuven: 0, kayip: false }; IZ.kimlik.set(k.id, z);
+      kayitEkle(`#${k.id} ${k.ad} göründü (%${Math.round(k.guven * 100)})`);
+    } else if (z.kayip) {
+      z.kayip = false; kayitEkle(`#${k.id} ${k.ad} yeniden göründü`);
+    }
+    z.son = simdi; z.oy[k.ad] = (z.oy[k.ad] || 0) + 1; z.enGuven = Math.max(z.enGuven, k.guven);
+  }
+  for (const [id, z] of IZ.kimlik)
+    if (!z.kayip && simdi - z.son > KAYIP_MS) {
+      z.kayip = true; kayitEkle(`#${id} ${sinifi(z)} kayboldu — ${((z.son - z.ilk) / 1000).toFixed(1)} sn görüldü, en yüksek %${Math.round(z.enGuven * 100)}`, "kayip");
+    }
+  sayaclariYaz();
+}
+function sayaclariYaz() {
+  const el = $("#sayaclar"); if (!el) return;
+  const adlar = RAPOR.sinif_adlari || [];
+  const say = Object.fromEntries(adlar.map(a => [a, 0]));
+  for (const z of IZ.kimlik.values()) { const s = sinifi(z); say[s] = (say[s] || 0) + 1; }
+  const ekranda = [...IZ.kimlik.values()].filter(z => !z.kayip).length;
+  el.innerHTML = `<div class="toplam"><span>Toplam farklı cisim</span><span>${IZ.kimlik.size}</span></div>` +
+    Object.entries(say).map(([a, n]) => `<div><span><span class="nokta" style="background:${RENK(adlar.indexOf(a))}"></span>${a}</span><span>${n}</span></div>`).join("") +
+    `<div class="toplam" style="font-weight:400"><span>Şu an ekranda</span><span>${ekranda}</span></div>`;
+}
+
+
+// ---------- AVCI MODU: hedef izleme konsolu ----------
+// Kamera döngüsü aynı kalır (tek istek hattı); avcı modu açıkken her cevap ayrıca bu konsola çizilir.
+// Hedef seçimi: tıklama / Tab / Boşluk ya da otomatik kilit. Hedef kilitSn boyunca kesintisiz görülürse KİLİTLİ olur;
+// birakSn boyunca görülmezse bırakılır. Ayarlar tarayıcıda saklanır.
+const AVCI_VARSAYILAN = { conf: 0.35, iou: 0.6, siniflar: null, oncelik: "merkez", oto: true, kilitSn: 1.0, birakSn: 3.0,
+  digerleri: true, ayna: true, nisangah: true, renk: "yesil", ongoru: true, kameraPx: 0 };   // kameraPx 0 → modelin kendi boyutu
+const HUD_RENK = { yesil: "#3dff8f", amber: "#ffb021", beyaz: "#e8f1f2" };
+const AVCI = { acik: false, ayar: { ...AVCI_VARSAYILAN }, hedef: null, kilitBas: null, kilitBildirildi: false,
+  son: new Map(), hedefler: [], zamanlar: [], kare: 0, W: 0, H: 0, yoksay: new Set() };   // yoksay: elle bırakılan kimlikler (otomatik kilit almaz)
+try { Object.assign(AVCI.ayar, JSON.parse(localStorage.getItem("gozcu_avci") || "{}")); } catch {}
+const avciKaydet = () => { try { localStorage.setItem("gozcu_avci", JSON.stringify(AVCI.ayar)); } catch {} };
+
+function avciKur() {
+  const d = document.createElement("div"); d.id = "avci"; d.hidden = true;
+  const aralik = (k, et, min, max, adim) => `<label>${et} <output id="o_${k}"></output><input type="range" id="a_${k}" min="${min}" max="${max}" step="${adim}"></label>`;
+  const kutu = (k, et) => `<label><input type="checkbox" id="a_${k}">${et}</label>`;
+  d.innerHTML = `
+  <header class="av-ust"><b>GÖZCÜ · AVCI MODU</b><span id="avModel"></span><span id="avTelemetri"></span><span id="avSaat"></span><button id="avKapat">ÇIKIŞ [Esc]</button></header>
+  <aside class="av-panel av-sol">
+    <h3>ALGILAMA</h3>${aralik("conf", "Güven eşiği", .05, .9, .05)}${aralik("iou", "NMS örtüşme (IoU)", .3, .9, .05)}
+    <label>Kamera giriş boyutu<select id="a_kameraPx"></select></label>${kutu("ongoru", "Hareket öngörüsü (gecikme telafisi)")}
+    <h3>HEDEF SINIFLARI</h3><div id="a_siniflar"></div>
+    <h3>KİLİT</h3>
+    <label>Öncelik<select id="a_oncelik"><option value="merkez">Merkeze en yakın</option><option value="guven">En yüksek güven</option><option value="boyut">En büyük</option></select></label>
+    ${kutu("oto", "Otomatik kilit")}${aralik("kilitSn", "Kilitlenme süresi", .2, 3, .1)}${aralik("birakSn", "Kayıp toleransı", .5, 8, .5)}
+    <h3>GÖRÜNÜM</h3>${kutu("ayna", "Ayna görüntü")}${kutu("nisangah", "Nişangâh")}${kutu("digerleri", "Filtre dışı cisimleri soluk göster")}
+    <label>HUD rengi<select id="a_renk"><option value="yesil">Yeşil</option><option value="amber">Amber</option><option value="beyaz">Beyaz</option></select></label>
+    <button id="a_varsayilan" style="margin-top:10px">Varsayılanlara dön</button>
+    <div class="av-tus">Tık: hedefe kilitlen<br>Tab: sonraki hedef<br>Boşluk: öncelikli hedef<br>X: kilidi bırak<br>Esc: çıkış</div>
+  </aside>
+  <main class="av-sahne-kap"><div class="av-sahne" id="avSahne"><video id="avVideo" playsinline muted></video><canvas id="avKatman"></canvas></div><div class="av-durum" id="avDurum"></div></main>
+  <aside class="av-panel av-sag">
+    <h3>HEDEFLER <span id="avSayi"></span></h3>
+    <div class="av-liste-kap"><table class="av-liste"><thead><tr><th>ID</th><th>SINIF</th><th>GÜVEN</th><th>SÜRE</th><th>DURUM</th></tr></thead><tbody id="avListe"></tbody></table></div>
+    <h3>OLAY KAYDI</h3><ol class="av-kayit" id="avKayit"></ol>
+  </aside>`;
+  document.body.append(d);
+  const bicim = { conf: v => (+v).toFixed(2), iou: v => (+v).toFixed(2), kilitSn: v => `${(+v).toFixed(1)} sn`, birakSn: v => `${(+v).toFixed(1)} sn` };
+  for (const k of Object.keys(bicim)) $(`#a_${k}`).oninput = e => {
+    AVCI.ayar[k] = +e.target.value; $(`#o_${k}`).textContent = bicim[k](e.target.value); avciKaydet();
+    if (k === "conf") { $("#esik").value = e.target.value; $("#esikDeger").textContent = bicim.conf(e.target.value); }
+  };
+  for (const k of ["oto", "ayna", "nisangah", "digerleri", "ongoru"]) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.checked; avciKaydet(); avciUygula(); };
+  for (const k of ["oncelik", "renk", "kameraPx"]) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.value; avciKaydet(); avciUygula(); };
+  $("#a_varsayilan").onclick = () => { AVCI.ayar = { ...AVCI_VARSAYILAN }; avciKaydet(); avciUygula(); };
+  $("#avKapat").onclick = avciKapat;
+  $("#avSahne").onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * AVCI.W, y = (e.clientY - r.top) / r.height * AVCI.H;
+    const icinde = AVCI.hedefler.filter(k => k.x1 <= x && x <= k.x2 && k.y1 <= y && y <= k.y2);
+    const aday = icinde.length ? icinde.sort((a, b) => alan(a) - alan(b))[0]
+      : AVCI.hedefler.map(k => [k, Math.hypot((k.x1 + k.x2) / 2 - x, (k.y1 + k.y2) / 2 - y)]).filter(([, m]) => m < AVCI.W * .12).sort((a, b) => a[1] - b[1])[0]?.[0];
+    if (aday) kilitle(aday.id, "elle");
+  };
+  $("#avListe").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) kilitle(+tr.dataset.id, "listeden"); };
+}
+const alan = k => (k.x2 - k.x1) * (k.y2 - k.y1);
+
+function avciUygula() {
+  const a = AVCI.ayar;
+  for (const k of ["conf", "iou", "kilitSn", "birakSn"]) { $(`#a_${k}`).value = a[k]; $(`#a_${k}`).dispatchEvent(new Event("input")); }
+  $("#a_kameraPx").innerHTML = pxSecenekleri();
+  hizKontrolYaz();   // önce: geçersiz kameraPx'i sıfırlar
+  for (const k of ["oto", "ayna", "nisangah", "digerleri", "ongoru"]) $(`#a_${k}`).checked = a[k];
+  for (const k of ["oncelik", "renk", "kameraPx"]) $(`#a_${k}`).value = a[k];
+  $("#avci").style.setProperty("--hud", HUD_RENK[a.renk] || HUD_RENK.yesil);
+  $("#avSahne").classList.toggle("ayna", a.ayna);
+  const adlar = RAPOR.sinif_adlari || [];
+  $("#a_siniflar").innerHTML = adlar.map((ad, i) => `<label><input type="checkbox" data-sinif="${ad}" ${!a.siniflar || a.siniflar.includes(ad) ? "checked" : ""}><span class="nokta" style="background:${RENK(i)}"></span>${ad}</label>`).join("");
+  $("#a_siniflar").querySelectorAll("input").forEach(c => c.onchange = () => {
+    const secili = [...$("#a_siniflar").querySelectorAll("input:checked")].map(x => x.dataset.sinif);
+    a.siniflar = secili.length === adlar.length ? null : secili; avciKaydet();
+    if (AVCI.hedef != null && !izinli(AVCI.son.get(AVCI.hedef))) birak("sınıf filtresi");
+  });
+  $("#avModel").textContent = `MODEL ${RAPOR.ad.toUpperCase()} · ${RAPOR.mimari} · ${RAPOR.imgsz} px`;
+}
+const izinli = k => !!k && (!AVCI.ayar.siniflar || AVCI.ayar.siniflar.includes(k.ad));
+// Kamera giriş boyutu seçenekleri: yalnızca modelin eğitim boyutundan küçükler (büyütmek doğruluk getirmez)
+const pxSecenekleri = () => `<option value="0">Model (${RAPOR.imgsz} px)</option>` +
+  [[640, "hızlı"], [480, "en hızlı"]].filter(([p]) => p < RAPOR.imgsz).map(([p, ad]) => `<option value="${p}">${p} px · ${ad}</option>`).join("");
+function hizKontrolYaz() {   // ana paneldeki kopyalar avcı ayarlarıyla aynı kalsın
+  if (!$("#kameraPx")) return;
+  $("#kameraPx").innerHTML = pxSecenekleri(); $("#kameraPx").value = AVCI.ayar.kameraPx;
+  if ($("#kameraPx").value === "") { AVCI.ayar.kameraPx = 0; $("#kameraPx").value = 0; }   // başka modelden kalan geçersiz seçim
+  $("#ongoru").checked = AVCI.ayar.ongoru;
+}
+
+function avciAc() {
+  if (!$("#avci")) avciKur();
+  avciUygula();
+  AVCI.acik = true; $("#avci").hidden = false; document.body.style.overflow = "hidden";
+  $("#avKayit").innerHTML = $("#kayit") ? $("#kayit").innerHTML : "";
+  if (!akis) kamera(); else avciCiz(null);
+  kayitEkle("Avcı modu açıldı");
+}
+function avciKapat() {
+  AVCI.acik = false; $("#avci").hidden = true;
+  if (!$("#canliKart")?.classList.contains("buyuk")) document.body.style.overflow = "";
+  kayitEkle("Avcı modu kapandı");
+}
+function kilitle(id, neden) {
+  if (id == null || id === AVCI.hedef) return;
+  AVCI.yoksay.delete(id);
+  AVCI.hedef = id; AVCI.kilitBas = AVCI.son.get(id) && performance.now() - AVCI.son.get(id).t < 300 ? performance.now() : null;
+  AVCI.kilitBildirildi = false;
+  const k = AVCI.son.get(id); kayitEkle(`#${id} ${k ? k.ad : ""} hedef seçildi (${neden})`);
+}
+function birak(neden) {
+  if (AVCI.hedef == null) return;
+  if (neden === "elle") AVCI.yoksay.add(AVCI.hedef);
+  kayitEkle(`#${AVCI.hedef} kilit bırakıldı (${neden})`, "kayip"); AVCI.hedef = null; AVCI.kilitBas = null;
+}
+function oncelikli(liste) {
+  const { W, H } = AVCI, o = AVCI.ayar.oncelik;
+  const anahtar = k => o === "guven" ? -k.guven : o === "boyut" ? -alan(k) : Math.hypot((k.x1 + k.x2) / 2 - W / 2, (k.y1 + k.y2) / 2 - H / 2);
+  return [...liste].sort((a, b) => anahtar(a) - anahtar(b));
+}
+
+addEventListener("keydown", e => {
+  if (!AVCI.acik) return;
+  if (e.key === "Escape") { e.stopImmediatePropagation(); avciKapat(); return; }
+  if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
+  const sirali = oncelikli(AVCI.hedefler);
+  if (e.key === "Tab") {
+    e.preventDefault(); if (!sirali.length) return;
+    const i = sirali.findIndex(k => k.id === AVCI.hedef); kilitle(sirali[(i + 1) % sirali.length].id, "Tab");
+  } else if (e.key === " ") { e.preventDefault(); if (sirali.length) kilitle(sirali[0].id, "öncelik"); }
+  else if (["x", "X", "Backspace"].includes(e.key)) { e.preventDefault(); birak("elle"); }
+}, true);
+
+// yeni: sunucudan taze cevap mı (telemetri, görülme zamanları, listeler yalnızca o zaman güncellenir),
+// yoksa aynı cevabın öngörüyle ileri taşınmış hâli mi (yalnızca çizim).
+function avciCiz(cevap, yeni = true) {
+  const v = $("#avVideo"), kt = $("#avKatman"), ctx = kt.getContext("2d"), a = AVCI.ayar, simdi = performance.now();
+  if (v.srcObject !== akis) { v.srcObject = akis; if (akis) v.play().catch(() => {}); }
+  $("#avSaat").textContent = new Date().toLocaleTimeString("tr-TR");
+  if (!akis || !cevap) {
+    ctx.clearRect(0, 0, kt.width, kt.height);
+    $("#avDurum").innerHTML = akis ? "BAĞLANIYOR…" : `<span style="color:#ff3b3b">KAMERA KAPALI</span> · <button onclick="kamera()">Kamerayı aç</button>`;
+    avciListe(); return;
+  }
+  const src = $("#video"), W = src.videoWidth, H = src.videoHeight;
+  if (!W) return;
+  if (kt.width !== W || kt.height !== H) { kt.width = W; kt.height = H; $("#avSahne").style.setProperty("--oran", W / H); }
+  AVCI.W = W; AVCI.H = H;
+  if (yeni) {
+    AVCI.kare++;
+    AVCI.zamanlar.push(simdi); while (AVCI.zamanlar.length > 15) AVCI.zamanlar.shift();
+    const z = AVCI.zamanlar, fps = z.length > 1 ? (z.length - 1) * 1000 / (z[z.length - 1] - z[0]) : 0;
+    $("#avTelemetri").textContent = `FPS ${fps.toFixed(1)} · MODEL ${cevap.sure_ms} ms · TUR ${Math.round(cevap.tur_ms)} ms · KARE ${AVCI.kare}` +
+      (a.ongoru ? ` · ÖNGÖRÜ +${Math.round(Math.min(EN_COK_ONGORU_MS, simdi - cevap.t_kare))} ms` : "");
+  }
+
+  // ekran koordinatları (ayna açıksa x çevrilir)
+  const goster = cevap.kutular.map(k => a.ayna ? { ...k, x1: W - k.x2, x2: W - k.x1 } : { ...k });
+  if (yeni) {
+    for (const k of goster) if (k.id != null) AVCI.son.set(k.id, { ...k, t: simdi });
+    for (const [id, k] of AVCI.son) if (simdi - k.t > 60000) AVCI.son.delete(id);
+  }
+  const hedefler = AVCI.hedefler = goster.filter(k => k.id != null && izinli(k));
+
+  // kilit durumu
+  let h = hedefler.find(k => k.id === AVCI.hedef);
+  if (AVCI.hedef != null && !h) {
+    const s = AVCI.son.get(AVCI.hedef);
+    if (!s || simdi - s.t > a.birakSn * 1000) birak("hedef kayıp"); else { AVCI.kilitBas = null; AVCI.kilitBildirildi = false; }
+  }
+  const otoAday = hedefler.filter(k => !AVCI.yoksay.has(k.id));
+  if (AVCI.hedef == null && a.oto && otoAday.length) { kilitle(oncelikli(otoAday)[0].id, "otomatik"); h = hedefler.find(k => k.id === AVCI.hedef); }
+  if (h && AVCI.kilitBas == null) AVCI.kilitBas = simdi;
+  const ilerleme = h ? Math.min(1, (simdi - AVCI.kilitBas) / (a.kilitSn * 1000)) : 0;
+  const durum = AVCI.hedef == null ? (hedefler.length ? "ARANIYOR" : "HEDEF YOK") : !h ? "KAYIP" : ilerleme < 1 ? "TAKİP" : "KİLİTLİ";
+  if (durum === "KİLİTLİ" && !AVCI.kilitBildirildi) { AVCI.kilitBildirildi = true; kayitEkle(`#${h.id} ${h.ad} KİLİTLENDİ`); }
+
+  // çizim
+  const hud = HUD_RENK[a.renk] || HUD_RENK.yesil, DR = { TAKİP: "#ffb021", KİLİTLİ: "#ff3b3b", KAYIP: "#8b98a5" };
+  const kal = Math.max(2, W / 450), px = Math.max(14, Math.round(W / 62));
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = `600 ${px}px ui-monospace, Consolas, monospace`; ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = 4; ctx.lineCap = "square";
+  const cizgi = (renk, gen, ...n) => { ctx.strokeStyle = renk; ctx.lineWidth = gen; ctx.beginPath(); for (let i = 0; i < n.length; i += 2) ctx[i ? "lineTo" : "moveTo"](n[i], n[i + 1]); ctx.stroke(); };
+  const kose = (x1, y1, x2, y2, renk, gen) => {
+    const L = Math.max(8, Math.min(40, Math.min(x2 - x1, y2 - y1) * .25));
+    cizgi(renk, gen, x1, y1 + L, x1, y1, x1 + L, y1); cizgi(renk, gen, x2 - L, y1, x2, y1, x2, y1 + L);
+    cizgi(renk, gen, x2, y2 - L, x2, y2, x2 - L, y2); cizgi(renk, gen, x1 + L, y2, x1, y2, x1, y2 - L);
+  };
+  const yaz = (metin, x, y, renk, hiza = "left") => { ctx.textAlign = hiza; ctx.fillStyle = renk; ctx.fillText(metin, x, y); };
+
+  // çerçeve köşeleri + nişangâh
+  const m = W * .02; kose(m, m, W - m, H - m, hud + "88", kal);
+  if (a.nisangah) {
+    const cx = W / 2, cy = H / 2, r = H * .045;
+    ctx.strokeStyle = hud; ctx.lineWidth = kal * .7; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cizgi(hud, kal * .7, cx + dx * r * .6, cy + dy * r * .6, cx + dx * r * 1.9, cy + dy * r * 1.9);
+    for (let i = -10; i <= 10; i++) if (i) { const x = cx + i * W * .035, l = i % 5 ? H * .008 : H * .018; cizgi(hud + "99", 1, x, cy - l, x, cy + l); }
+    for (let i = -6; i <= 6; i++) if (i) { const y = cy + i * H * .06, l = i % 3 ? W * .005 : W * .012; cizgi(hud + "99", 1, cx - l, y, cx + l, y); }
+  }
+  // cisimler
+  for (const k of goster) {
+    const hedef = h && k.id === h.id;
+    if (!izinli(k) || k.id == null) {
+      if (a.digerleri) { ctx.setLineDash([6, 6]); ctx.strokeStyle = "#8b98a588"; ctx.lineWidth = 1; ctx.strokeRect(k.x1, k.y1, k.x2 - k.x1, k.y2 - k.y1); ctx.setLineDash([]); }
+      continue;
+    }
+    const renk = hedef ? DR[durum] : hud;
+    kose(k.x1, k.y1, k.x2, k.y2, renk, hedef ? kal * 1.8 : kal);
+    yaz(`#${k.id} ${k.ad.toLocaleUpperCase("tr-TR")} ${Math.round(k.guven * 100)}%`, k.x1, Math.max(px + 4, k.y1 - 6), renk);
+  }
+  // kilitli hedef
+  if (h) {
+    const cx = (h.x1 + h.x2) / 2, cy = (h.y1 + h.y2) / 2, renk = DR[durum];
+    const r = Math.min(Math.max(h.x2 - h.x1, h.y2 - h.y1) / 2 + 16, Math.min(W, H) * .3);   // büyük hedefte halka ekrandan taşmasın
+    const ty = Math.min(cy + r + px + 8, H - px * 1.5 - 12);
+    ctx.strokeStyle = renk; ctx.lineWidth = kal * 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + ilerleme * Math.PI * 2); ctx.stroke();
+    if (durum === "KİLİTLİ") for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cizgi(renk, kal * 1.6, cx + dx * r, cy + dy * r, cx + dx * (r + 18), cy + dy * (r + 18));
+    ctx.setLineDash([4, 6]); cizgi(renk + "aa", 1, W / 2, H / 2, cx, cy); ctx.setLineDash([]);
+    const dx = (cx - W / 2) / (W / 2) * 100, dy = (H / 2 - cy) / (H / 2) * 100;
+    yaz(`${durum}${durum === "KİLİTLİ" ? " " + ((simdi - AVCI.kilitBas) / 1000).toFixed(1) + " sn" : ""}`, cx, ty, renk, "center");
+    yaz(`ΔX ${dx >= 0 ? "+" : ""}${dx.toFixed(0)}%  ΔY ${dy >= 0 ? "+" : ""}${dy.toFixed(0)}%`, cx, ty + px + 4, renk, "center");
+  }
+  ctx.shadowBlur = 0;
+  if (!yeni) return;
+
+  const s = AVCI.hedef != null ? AVCI.son.get(AVCI.hedef) : null;
+  const bekle = !h && s ? ` · ${Math.max(0, a.birakSn - (simdi - s.t) / 1000).toFixed(1)} sn içinde bırakılacak` : "";
+  $("#avDurum").innerHTML = `<span style="color:${DR[durum] || hud}">■ ${durum}</span>` +
+    (s ? ` · HEDEF #${s.id} ${s.ad.toLocaleUpperCase("tr-TR")} %${Math.round(s.guven * 100)}${bekle}` : ` · ${hedefler.length} aday`) +
+    ` · ${a.oto ? "OTO KİLİT" : "ELLE KİLİT"}`;
+  avciListe();
+}
+
+function avciListe() {
+  const simdi = performance.now(), satirlar = [];
+  for (const [id, z] of IZ.kimlik) {
+    const sinif = sinifi(z);
+    if (AVCI.ayar.siniflar && !AVCI.ayar.siniflar.includes(sinif)) continue;
+    const k = AVCI.son.get(id), aktif = !z.kayip && k && simdi - k.t < 600;
+    satirlar.push({ id, sinif, z, k, aktif });
+  }
+  const sira = new Map(oncelikli(AVCI.hedefler).map((k, i) => [k.id, i]));
+  satirlar.sort((a, b) => (b.aktif - a.aktif) || (a.aktif ? (sira.get(a.id) ?? 99) - (sira.get(b.id) ?? 99) : b.z.son - a.z.son));
+  const aktifSay = satirlar.filter(r => r.aktif).length;
+  $("#avSayi").textContent = `${aktifSay} aktif / ${satirlar.length} farklı`;
+  const adlar = RAPOR.sinif_adlari || [];
+  $("#avListe").innerHTML = satirlar.length ? satirlar.slice(0, 50).map(({ id, sinif, z, k, aktif }) => {
+    const g = k ? k.guven : z.enGuven, sec = id === AVCI.hedef;
+    const durum = sec ? ($("#avDurum").textContent.match(/KİLİTLİ|TAKİP|KAYIP/) || ["SEÇİLİ"])[0] : aktif ? "AKTİF" : "KAYIP";
+    return `<tr data-id="${id}" class="${sec ? "secili" : aktif ? "" : "kayip"}"><td>#${id}</td><td><span class="nokta" style="background:${RENK(adlar.indexOf(sinif))}"></span>${sinif}</td>
+      <td><span class="av-cubuk"><i style="width:${Math.round(g * 100)}%"></i></span>${Math.round(g * 100)}</td><td>${((z.son - z.ilk) / 1000).toFixed(1)} sn</td><td>${durum}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="av-bos">Henüz hedef yok</td></tr>`;
 }
 
 basla();

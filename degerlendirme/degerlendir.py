@@ -120,7 +120,7 @@ def iou(a, b):
 
 
 def olc(model, yaml_yolu: Path, imgsz: int, batch: int, cikti: Path | None, adlar):
-    r = model.val(data=str(yaml_yolu), split="test", imgsz=imgsz, batch=batch, plots=cikti is not None,
+    r = model.val(data=str(yaml_yolu), split="test", imgsz=imgsz, batch=batch, workers=2, plots=cikti is not None,
                   verbose=False, project=str(cikti.parent if cikti else GECICI / "val"),
                   name=cikti.name if cikti else "x", exist_ok=True)
     ozet = {"precision": float(r.box.mp), "recall": float(r.box.mr), "map50": float(r.box.map50),
@@ -322,7 +322,8 @@ def main():
     gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
 
     print("5/5 rapor yazılıyor…", flush=True)
-    run_dir = model_yolu.parent.parent
+    # v1: runs/<ad>/weights/best.pt · v2 (Colab'dan indirilen): runs/<ad>/best.pt
+    run_dir = model_yolu.parent if (model_yolu.parent / "results.csv").exists() else model_yolu.parent.parent
     rapor = {
         "ad": a.ad, "aciklama": a.aciklama, "tarih": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "model": str(model_yolu), "model_mb": round(model_yolu.stat().st_size / 1e6, 1),
