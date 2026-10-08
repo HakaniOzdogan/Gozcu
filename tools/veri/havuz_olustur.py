@@ -20,8 +20,8 @@ from pathlib import Path
 
 from PIL import Image
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
-INDIRME = Path(r"C:\Users\Hakan\gozcu_indirme")
+PROJE = Path(__file__).resolve().parents[2]
+INDIRME = Path.home() / "gozcu_indirme"
 HAVUZ = PROJE / "data" / "havuz"
 SINIFLAR = ["savas_ucagi", "helikopter", "iha", "fuze", "diger_ucak"]
 UZUN_KENAR = 1280

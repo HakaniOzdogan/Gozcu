@@ -7,7 +7,7 @@ oneriler5/<ad>.txt: ilk satırlar tohum, sonrakiler GDINO. Yalnızca verilen lis
 import sys
 from pathlib import Path
 
-HAVUZ = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz")
+HAVUZ = Path(__file__).resolve().parents[2] / "data" / "havuz"
 
 
 def kutu(l):

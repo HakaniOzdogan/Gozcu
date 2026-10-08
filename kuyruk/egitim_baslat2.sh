@@ -1,6 +1,6 @@
 #!/bin/bash
 # 05/10 23:20: ek testteki 5 aşırı küçük kutulu görüntüyü çıkar, sızıntı çiftinin eğitim DIŞI üyesini çıkar, yeniden kontrol, temizse eğit
-cd /d/Users/Hakan/Desktop/Proje/Gozcu
+cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 V=data/gozcu_v2
 for s in seraphim__239381 seraphim__240190 seraphim__243201 seraphim__243352 seraphim__244463; do

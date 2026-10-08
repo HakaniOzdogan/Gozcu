@@ -1,6 +1,6 @@
 #!/bin/bash
 # 07/10: Colab oturum 11'de eğitimi durdur → last.pt'den devam + elle kapanış (25 epoch, son 15 mozaiksiz)
-cd /d/Users/Hakan/Desktop/Proje/Gozcu
+cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 OT=gozcu-v2-l960-11
 R="docker run --rm -i -v colab_giris_pro:/root/.config/colab-cli gozcu-colab exec -s $OT --timeout 120"

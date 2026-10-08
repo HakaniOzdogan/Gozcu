@@ -2,7 +2,7 @@
 
 Amaç: hava savunma tespit modeli (YOLO) için etiket kalitesi. Sınıflar: **ucak** (savaş + yolcu/nakliye/bombardıman, bütün insanlı sabit kanatlı), **heli** (helikopter), **iha** (insansız hava aracı, drone), **fuze** (füze, roket; rampada, uçarken, uçak altında).
 
-Komutlar (çalışma klasörü `D:\Users\Hakan\Desktop\Proje\Gozcu`, Python: `.venv-veri\Scripts\python.exe`, ortam değişkeni `DENETIM_AJAN=<senin no>` ŞART):
+Komutlar (çalışma klasörü proje kök klasörü, Python: `.venv-veri\Scripts\python.exe`, ortam değişkeni `DENETIM_AJAN=<senin no>` ŞART):
 - `python tools/veri/denetim_v2.py sayfa <n>` → `data/havuz/denetim/v2/sayfa_<n>.jpg` (24 görüntü, numaralı 0-23, öneri kutuları renkli ve sınıf adlı)
 - `python tools/veri/denetim_v2.py karar <n> [red no ...] [K<no> ...] [S<no>|T<no>|Y<no> ...] [<no>.<kutu>=<sinif|x> ...]` → sayfadaki listelenmeyen her görüntü KABUL
 - `python tools/veri/denetim_v2.py durum`

@@ -19,9 +19,9 @@ Bir görüntüyü HATALI say:
 
 Komutlar (Bash):
 ```
-cd /d/Users/Hakan/Desktop/Proje/Gozcu && PYTHONIOENCODING=utf-8 DENETIM_AJAN=<no> .venv-veri/Scripts/python.exe tools/veri/denetim_v2.py dkarar <n> [hatalı no ...]
+PYTHONIOENCODING=utf-8 DENETIM_AJAN=<no> .venv-veri/Scripts/python.exe tools/veri/denetim_v2.py dkarar <n> [hatalı no ...]
 ```
-- Sayfa görüntüsü: `D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz\denetim\v2\dogrula_NNNN.jpg`. Read ile oku; sayfayı yeniden çizme.
+- Sayfa görüntüsü: `data\havuz\denetim\v2\dogrula_NNNN.jpg`. Read ile oku; sayfayı yeniden çizme.
 - Hatasız sayfa için `dkarar <n>` yaz, numara ekleme. Bu komut sayfanın doğrulandığını kaydeder.
 
 Not (05/10): siyah köşeli döndürülmüş augment kareler kendi başına hata değildir; yalnızca kutu/sınıf/eksik hedef kurallarına bak. Eğiklik yüzünden hafif bol kutu kabul; hedefin iki katından bol ya da yarısını kaçıran kutu HATALI.

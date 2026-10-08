@@ -1,6 +1,6 @@
 #!/bin/bash
 # 07/10: v2 (960) bitince best.pt'den 1280 px ince ayar (kullanıcı: CU önemsiz, en kaliteli model)
-cd /d/Users/Hakan/Desktop/Proje/Gozcu
+cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 until grep -q "EĞİTİM BİTTİ" data/havuz/egitim_v2.log && [ -f runs/gozcu_v2_l960/best.pt ]; do sleep 60; done
 sleep 120

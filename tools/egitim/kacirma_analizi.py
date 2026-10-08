@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from ultralytics import YOLO
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 VERI = PROJE / "data" / "gozcu_v2"
 SINIFLAR = ["ucak", "helikopter", "iha", "fuze"]
 

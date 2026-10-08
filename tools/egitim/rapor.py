@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ad = sys.argv[1] if len(sys.argv) > 1 else "gozcu_v2_l960"
-yol = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\runs") / ad / "results.csv"
+yol = Path(__file__).resolve().parents[2] / "runs" / ad / "results.csv"
 satirlar = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(open(yol, encoding="utf-8"))]
 if not satirlar:
     sys.exit("henüz epoch yok")

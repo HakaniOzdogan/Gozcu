@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 HAVUZ = PROJE / "data" / "havuz"
 CIKIS = PROJE / "data" / "gozcu_v1"
 # Havuz etiketleri 5 sınıflı kalır; eğitim seti 4 sınıflı yazılır.

@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 import os
 
-HAVUZ = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz")
+HAVUZ = Path(__file__).resolve().parents[2] / "data" / "havuz"
 # İkinci tur: OTOMATIK_KUTU_TUR=2 → ayrı klasör, düşük eşik, yalnızca ilk turda önerisi çıkmayanlar
 TUR = os.environ.get("OTOMATIK_KUTU_TUR", "1")
 ONERI = HAVUZ / ("oneriler" if TUR == "1" else f"oneriler{TUR}")

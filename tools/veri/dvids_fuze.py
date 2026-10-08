@@ -4,7 +4,7 @@ DVIDS'ten (ABD ordusu görsel arşivi, kamu malı) füze fotoğrafı toplar.
     python dvids_fuze.py tara      # arama sorgularını sayfa sayfa gezer → dvids/aday.json
     python dvids_fuze.py indir     # etkinlik başına en fazla ETKINLIK_SINIRI kare indirir → havuza 'etiketsiz' aday
 
-API anahtarı: C:\\Users\\Hakan\\.dvids\\api_key.txt (yalnızca public key; ekrana/loga yazılmaz).
+API anahtarı: ~/.dvids/api_key.txt (yalnızca public key; ekrana/loga yazılmaz).
 Aynı etkinliğin (aynı başlık) onlarca karesi art arda gelir; "her görüntü farklı" kuralı için etkinlik başına
 sınır uygulanır, ardından havuzun yakın-kopya ayıklaması da çalışır.
 """
@@ -26,9 +26,9 @@ socket.getaddrinfo = lambda h, p, f=0, *a, **k: _getaddrinfo(h, p, socket.AF_INE
 
 from PIL import Image
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 HAVUZ = PROJE / "data" / "havuz"
-ISCI = Path(r"C:\Users\Hakan\gozcu_indirme\dvids")
+ISCI = Path.home() / "gozcu_indirme" / "dvids"
 API = "https://api.dvidshub.net/search"
 ANAHTAR = (Path.home() / ".dvids" / "api_key.txt").read_text().strip()
 UA = "GozcuDatasetBuilder/0.1 (personal research project; low request rate)"

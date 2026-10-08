@@ -3,7 +3,7 @@ import csv, json, sys
 from datetime import datetime
 from pathlib import Path
 ad = sys.argv[1] if len(sys.argv) > 1 else "gozcu_v2_l960"
-kok = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+kok = Path(__file__).resolve().parents[2]
 rs = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(open(kok / "runs" / ad / "results.csv", encoding="utf-8"))]
 ops = []
 SON = kok / "runs" / ad / "panel_son.txt"          # panele yazılmış son epoch (yazım başarılıysa Claude günceller)

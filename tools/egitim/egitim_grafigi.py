@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-RUN = Path(sys.argv[1] if len(sys.argv) > 1 else r"D:\Users\Hakan\Desktop\Proje\Gozcu\runs\gozcu_v1_n640")
+RUN = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "runs" / "gozcu_v1_n640")
 CIKIS = RUN / "egitim_grafigi.png"
 
 # Referans palet (light): kategorik 1-2, yüzey ve metin tonları

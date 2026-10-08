@@ -17,7 +17,7 @@ import imagehash
 import numpy as np
 from PIL import Image, ImageDraw
 
-HAVUZ = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz")
+HAVUZ = Path(__file__).resolve().parents[2] / "data" / "havuz"
 
 
 VARYANT = (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270,

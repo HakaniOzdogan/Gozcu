@@ -3,8 +3,8 @@ Kaggle "Military Aircraft Detection Dataset" zip'inden Gözcü sınıflarını s
 
 Zip açılmaz; görüntüler zip içinden tek tek okunur, uzun kenarı en fazla 1280 px'e küçültülür.
 Kullanım:
-    python askeri_ucak_hazirla.py --zip C:/Users/Hakan/gozcu_indirme/militaryaircraftdetectiondataset.zip \
-        --cikis D:/Users/Hakan/Desktop/Proje/Gozcu/data/askeri_ucak --sinif-basi 2500
+    python askeri_ucak_hazirla.py --zip ~/gozcu_indirme/militaryaircraftdetectiondataset.zip \
+        --cikis data/askeri_ucak --sinif-basi 2500
 Önce yalnızca sınıf sayımı için:  --sadece-say
 """
 import argparse

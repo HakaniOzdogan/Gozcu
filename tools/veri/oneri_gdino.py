@@ -16,7 +16,7 @@ import torch
 from PIL import Image
 from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
-HAVUZ = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz")
+HAVUZ = Path(__file__).resolve().parents[2] / "data" / "havuz"
 CIKIS = HAVUZ / "oneriler5"
 TOHUM = HAVUZ / "oneriler_tohum"
 MODEL = "IDEA-Research/grounding-dino-base"

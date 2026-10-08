@@ -204,7 +204,7 @@ def main():
     veri = Path(r.get("veri") or KLASOR.parent / "data" / "gozcu_v2")
     if not (veri / "labels").exists():
         veri = KLASOR.parent / "data" / "gozcu_v2"
-    secici = YOLO(r["model"])
+    secici = YOLO(KLASOR.parent / r["model"])
 
     def puanla(k):
         kare, gt = next(iter(kareler(k, np.array([[W / 2, H / 2]]), 0)))
@@ -219,7 +219,7 @@ def main():
         yol = yorunge(hiz, a.sure)
         satir = {}
         for ad in ("yalniz_yolo", "motor"):
-            iz, tah = YOLO(r["model"]), YOLO(r["model"])
+            iz, tah = YOLO(KLASOR.parent / r["model"]), YOLO(KLASOR.parent / r["model"])
             for m in (iz, tah):
                 m.predict(np.zeros((imgsz, imgsz, 3), np.uint8), imgsz=imgsz, half=True, verbose=False)
             tam, bolge = yolo_detektorleri(iz, tah, imgsz)

@@ -326,7 +326,7 @@ def main():
     run_dir = model_yolu.parent if (model_yolu.parent / "results.csv").exists() else model_yolu.parent.parent
     rapor = {
         "ad": a.ad, "aciklama": a.aciklama, "tarih": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "model": str(model_yolu), "model_mb": round(model_yolu.stat().st_size / 1e6, 1),
+        "model": str(model_yolu.relative_to(PROJE) if model_yolu.is_relative_to(PROJE) else model_yolu), "model_mb": round(model_yolu.stat().st_size / 1e6, 1),
         "mimari": Path(str(model.model.yaml.get("yaml_file", "?"))).stem,   # train_args.model devamda last.pt olur
         "imgsz": a.imgsz, "veri": a.veri, "test_goruntu": hatalar["goruntu"],
         "sinif_adlari": adlar, "ozet": ozet, "siniflar": siniflar,

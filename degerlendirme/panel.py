@@ -61,7 +61,7 @@ def raporlar():
 def model_yolu(r: dict, px: int) -> Path:
     """best.pt'nin yanında best_<px>.engine (TensorRT FP16, sabit giriş) varsa onu, yoksa .pt'yi döndürür.
     Üretmek: python degerlendirme\\trt_donustur.py <rapor adı>"""
-    pt = Path(r["model"])
+    pt = KLASOR.parent / r["model"]   # rapor.json proje köküne göreli yol tutar
     trt = pt.with_name(f"{pt.stem}_{px}.engine")
     return trt if trt.exists() else pt
 

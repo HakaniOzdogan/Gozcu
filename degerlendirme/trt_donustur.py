@@ -37,7 +37,7 @@ def main():
     a = ap.parse_args()
     from ultralytics import YOLO
     r = json.loads((KLASOR / "raporlar" / a.ad / "rapor.json").read_text(encoding="utf-8"))
-    pt = Path(r["model"])
+    pt = KLASOR.parent / r["model"]   # rapor.json proje köküne göreli yol tutar
     for px in ([a.px] if a.px else dict.fromkeys((r["imgsz"], 480))):
         hedef = pt.with_name(f"{pt.stem}_{px}.engine")
         if not a.olc:

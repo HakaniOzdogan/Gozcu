@@ -1,0 +1,62 @@
+{
+ "tarih": "2026-10-08 07:34",
+ "sure_sn": 6.0,
+ "hedef": "kaggle_askeri__a201c8e0fa78f6f4f8a29bb34c2083d3.jpg",
+ "ayar": {},
+ "sonuc": {
+  "1000": {
+   "yalniz_yolo": {
+    "sureklilik": 1.2,
+    "merkez_hata": 0.559,
+    "kopma": 2,
+    "ilk_kilit_sn": 0.67,
+    "yolo_sn": 14.3,
+    "islenen_kare": 86,
+    "durumlar": {
+     "KAYIP": 82,
+     "KILITLI": 4
+    }
+   },
+   "motor": {
+    "sureklilik": 60.1,
+    "merkez_hata": 0.336,
+    "kopma": 11,
+    "ilk_kilit_sn": 0.07,
+    "yolo_sn": 9.7,
+    "islenen_kare": 139,
+    "durumlar": {
+     "DOGRULANIYOR": 11,
+     "KILITLI": 128
+    }
+   }
+  },
+  "1600": {
+   "yalniz_yolo": {
+    "sureklilik": 6.7,
+    "merkez_hata": 0.158,
+    "kopma": 1,
+    "ilk_kilit_sn": 0.07,
+    "yolo_sn": 17.7,
+    "islenen_kare": 106,
+    "durumlar": {
+     "KAYIP": 92,
+     "KILITLI": 14
+    }
+   },
+   "motor": {
+    "sureklilik": 25.8,
+    "merkez_hata": 1.417,
+    "kopma": 13,
+    "ilk_kilit_sn": 0.07,
+    "yolo_sn": 14.7,
+    "islenen_kare": 118,
+    "durumlar": {
+     "DOGRULANIYOR": 6,
+     "KILITLI": 93,
+     "SUPHELI": 17,
+     "KAYIP": 2
+    }
+   }
+  }
+ }
+}

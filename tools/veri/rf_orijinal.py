@@ -11,8 +11,8 @@ import csv
 import zipfile
 from pathlib import Path
 
-HAVUZ = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu\data\havuz")
-ISCI = Path(r"C:\Users\Hakan\gozcu_indirme\roboflow")
+HAVUZ = Path(__file__).resolve().parents[2] / "data" / "havuz"
+ISCI = Path.home() / "gozcu_indirme" / "roboflow"
 CIKIS = HAVUZ / "rf_orijinal.csv"
 
 

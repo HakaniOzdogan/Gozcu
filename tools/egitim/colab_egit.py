@@ -16,8 +16,8 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
-PAKET = Path(r"C:\Users\Hakan\gozcu_indirme\paket")
+PROJE = Path(__file__).resolve().parents[2]
+PAKET = Path.home() / "gozcu_indirme" / "paket"
 IMAJ = "gozcu-colab"
 GIRIS = "colab_giris_pro:/root/.config/colab-cli"   # Colab Pro hesabının giriş anahtarı (Docker volume)
 ARALIK = 300

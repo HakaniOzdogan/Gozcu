@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ultralytics import YOLO
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 VERI = PROJE / "data" / "gozcu_v1"
 CALISMA = PROJE / "runs"
 FUZE = 3

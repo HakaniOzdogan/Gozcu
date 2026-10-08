@@ -1,6 +1,6 @@
 #!/bin/bash
 # 07/10: oturum 11 → 13 geçişi, sonra yerel izlemeyi yeniden başlat
-cd /d/Users/Hakan/Desktop/Proje/Gozcu
+cd "$(dirname "$0")/.."
 export PYTHONIOENCODING=utf-8
 cd tools/egitim && ../../.venv-veri/Scripts/python.exe -u oturum_gecis.py --eski 11 --yeni 13 >> ../../data/havuz/egitim_v2.log 2>&1
 cd ../..

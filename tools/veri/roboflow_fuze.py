@@ -14,7 +14,7 @@ gözle denetlenecek ÖNERİ olarak saklanır (data/havuz/oneriler_tohum/), doğr
     normalize olduğundan germe etiketi değiştirmez). Dosya ADIYLA eşleştirme yapılamaz: birleştirilmiş setlerde
     'youtube-11.jpg' gibi adlar onlarca farklı görüntüde geçiyor.
 
-API anahtarı: C:\\Users\\Hakan\\.roboflow\\api_key.txt (ekrana/loga yazılmaz).
+API anahtarı: ~/.roboflow/api_key.txt (ekrana/loga yazılmaz).
 """
 import csv
 import io
@@ -29,10 +29,10 @@ import imagehash
 import numpy as np
 from PIL import Image
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 HAVUZ = PROJE / "data" / "havuz"
 TOHUM = HAVUZ / "oneriler_tohum"
-ISCI = Path(r"C:\Users\Hakan\gozcu_indirme\roboflow")
+ISCI = Path.home() / "gozcu_indirme" / "roboflow"
 ANAHTAR = (Path.home() / ".roboflow" / "api_key.txt").read_text().strip()
 API = "https://api.roboflow.com"
 UZUN_KENAR = 1280

@@ -23,9 +23,9 @@ socket.getaddrinfo = lambda h, p, f=0, *a, **k: _getaddrinfo(h, p, socket.AF_INE
 
 from PIL import Image
 
-PROJE = Path(r"D:\Users\Hakan\Desktop\Proje\Gozcu")
+PROJE = Path(__file__).resolve().parents[2]
 HAVUZ = PROJE / "data" / "havuz"
-ISCI = Path(r"C:\Users\Hakan\gozcu_indirme\commons")
+ISCI = Path.home() / "gozcu_indirme" / "commons"
 API = "https://commons.wikimedia.org/w/api.php"
 # Wikimedia bot kuralı: User-Agent iletişim bilgisi içermeli; yoksa en sıkı hız sınırına düşülür (kullanıcı izniyle)
 UA = "GozcuDatasetBuilder/0.1 (personal research project; low request rate; contact: " + os.environ.get("WIKIMEDIA_ILETISIM", "<e-posta>") + ")"

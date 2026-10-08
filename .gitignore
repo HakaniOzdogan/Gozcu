@@ -6,3 +6,19 @@ weights/
 *.pt
 *.log
 .venv*/
+
+# derleme çıktısı model dosyaları (büyük; yeniden üretilebilir)
+*.onnx
+*.tflite
+*.engine
+
+# yerel durum, hata çıktıları ve yedekler
+*.err
+*.yedek
+*.yedek2
+kuyruk/durum.json
+kuyruk/isler.jsonl
+kuyruk/log/
+
+# kişisel bilgi içeren ilk planlama dokümanı (yerelde kalır)
+docs/Gozcu_Proje_Dokumani.*
