@@ -534,6 +534,26 @@ function ongor(cevap, simdi) {
   });
 }
 
+// ---------- takip motoru (avci_motor.py) ----------
+// YOLO yalnızca arama, seyrek doğrulama ve kayıpta çalışır; aradaki karelerde sunucudaki görsel takipçi + Kalman izler.
+// Kare tam çözünürlükte gider: bölgesel tarama hedefin çevresini bu kareden kırpıp büyütür (uzak hedefte isabet).
+const OTURUM = Math.random().toString(36).slice(2, 10);
+const motorAyari = a => ({ tarama_hz: +a.taramaHz, dogrulama_hz: +a.dogrulamaHz, cevre_hz: +a.cevreHz, conf: +a.conf, iou: +a.iou,
+  dogrulama_esik: +a.dogEsik, dogrulama_n: +a.dogN, dogrulama_m: Math.min(+a.dogM, +a.dogN), takipci: a.takipci, roi_kat: +a.roiKat,
+  birak_sn: +a.birakSn, oto: !!a.oto, oncelik: a.oncelik, siniflar: a.siniflar });
+async function avciIstek(kaynak, sifirla) {
+  const w = kaynak.videoWidth, h = kaynak.videoHeight, t0 = performance.now();
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(kaynak, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  const komut = AVCI.komut; AVCI.komut = "";
+  const yanit = await fetch(`/api/avci?rapor=${encodeURIComponent(RAPOR.ad)}&oturum=${OTURUM}&t=${(t0 / 1000).toFixed(3)}` +
+    `&ayar=${encodeURIComponent(JSON.stringify(motorAyari(AVCI.ayar)))}${sifirla ? "&sifirla=1" : ""}${komut}`, { method: "POST", body: blob });
+  const cevap = await yanit.json();
+  if (!yanit.ok) throw new Error(cevap.hata);
+  cevap.t_kare = t0; cevap.tur_ms = performance.now() - t0; cevap.motor = true;
+  return cevap;
+}
+
 // Kamera: video kendi hızında (akıcı) oynar; kutular üstteki saydam katmanda her ekran karesinde (rAF) çizilir,
 // öngörü açıksa son cevaptan bu yana geçen süre kadar ileri taşınarak.
 // Aynı anda tek istek: model yavaşsa kareler kuyrukta birikmez, en güncel kare gönderilir.
@@ -543,7 +563,7 @@ async function kamera() {
     akis.getTracks().forEach(t => t.stop()); akis = null;
     bt.textContent = "Kamerayı aç"; bt.classList.remove("aktif"); $("#sahne").style.display = "none"; return;
   }
-  try { akis = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+  try { akis = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: +AVCI.ayar.kameraFps } } }); }
   catch (e) { $("#tespitler").innerHTML = `<li style="color:var(--bad)">Kamera açılamadı: ${e.message}</li>`; return; }
   v.srcObject = akis; await v.play();
   bt.textContent = "Kamerayı kapat"; bt.classList.add("aktif");
@@ -553,7 +573,7 @@ async function kamera() {
   const ctx = katman.getContext("2d"), zamanlar = [];
   izSifirla(); sayaclariYaz(); kayitEkle(`Kamera açıldı · model ${RAPOR.ad}`);
   AVCI.son.clear(); AVCI.yoksay.clear(); AVCI.hedef = null; AVCI.kilitBas = null; ONGORU.clear();
-  let ilk = true, son = null, yeni = false;
+  let ilk = true, son = null, yeni = false, oncekiMotorlu = false;
   const ciz = () => {
     if (!akis) return;
     if (son) {
@@ -569,10 +589,19 @@ async function kamera() {
     requestAnimationFrame(ciz);
   };
   requestAnimationFrame(ciz);
+  let sonGonderim = 0;
   while (akis) {
     if (!v.videoWidth) { await new Promise(r => setTimeout(r, 30)); continue; }
+    const bekle = 1000 / Math.max(1, +AVCI.ayar.kameraFps) - (performance.now() - sonGonderim);   // gönderim hızı ≤ kamera FPS
+    if (bekle > 1) await new Promise(r => setTimeout(r, bekle));
+    if (!akis) break;
+    sonGonderim = performance.now();
     let cevap;
-    try { cevap = await istekGonder(v, v.videoWidth, v.videoHeight, "&iz=1" + (ilk ? "&sifirla=1" : ""), +AVCI.ayar.kameraPx); ilk = false; }
+    const motorlu = AVCI.acik && AVCI.ayar.motor;   // avcı modunda akıllı döngü: kararları sunucudaki takip motoru verir
+    try {
+      cevap = motorlu ? await avciIstek(v, motorlu !== oncekiMotorlu) : await istekGonder(v, v.videoWidth, v.videoHeight, "&iz=1" + (ilk ? "&sifirla=1" : ""), +AVCI.ayar.kameraPx);
+      ilk = false; oncekiMotorlu = motorlu;
+    }
     catch (err) { $("#tespitler").innerHTML = `<li style="color:var(--bad)">Hata: ${err.message}</li>`; await new Promise(r => setTimeout(r, 500)); continue; }
     if (!akis) break;
     ongoruGuncelle(cevap); son = cevap; yeni = true;
@@ -646,8 +675,21 @@ function sayaclariYaz() {
 // Hedef seçimi: tıklama / Tab / Boşluk ya da otomatik kilit. Hedef kilitSn boyunca kesintisiz görülürse KİLİTLİ olur;
 // birakSn boyunca görülmezse bırakılır. Ayarlar tarayıcıda saklanır.
 const AVCI_VARSAYILAN = { conf: 0.35, iou: 0.6, siniflar: null, oncelik: "merkez", oto: true, kilitSn: 1.0, birakSn: 3.0,
-  digerleri: true, ayna: true, nisangah: true, renk: "yesil", ongoru: true, kameraPx: 0 };   // kameraPx 0 → modelin kendi boyutu
+  digerleri: true, ayna: true, nisangah: true, renk: "yesil", ongoru: true, kameraPx: 0,   // kameraPx 0 → modelin kendi boyutu
+  kameraFps: 30, motor: true, takipci: "vit", taramaHz: 5, dogrulamaHz: 2, cevreHz: 1, dogEsik: 0.7, dogN: 5, dogM: 4, roiKat: 2.5 };
 const HUD_RENK = { yesil: "#3dff8f", amber: "#ffb021", beyaz: "#e8f1f2" };
+const sn = v => `${(+v).toFixed(1)} sn`, hz = v => `${(+v).toFixed(1)} /sn`;
+const AVCI_BICIM = { conf: v => (+v).toFixed(2), iou: v => (+v).toFixed(2), kilitSn: sn, birakSn: sn,
+  taramaHz: hz, dogrulamaHz: hz, cevreHz: v => +v ? hz(v) : "kapalı", dogEsik: v => (+v).toFixed(2), dogN: v => `${+v}`, dogM: v => `${+v}`,
+  roiKat: v => `${(+v).toFixed(1)}×` };
+const AVCI_KUTULAR = ["oto", "ayna", "nisangah", "digerleri", "ongoru", "motor"], AVCI_SECIMLER = ["oncelik", "renk", "kameraPx", "takipci", "kameraFps"];
+// Kamera açıkken FPS değişirse akışı kapatmadan uygula (kamera desteklemiyorsa en yakın hızda kalır)
+function kameraFpsUygula() {
+  const iz = akis && akis.getVideoTracks()[0];
+  if (iz && Math.round(iz.getSettings().frameRate || 0) !== +AVCI.ayar.kameraFps)
+    iz.applyConstraints({ frameRate: { ideal: +AVCI.ayar.kameraFps } }).catch(() => {});
+}
+const MOTOR_DURUM = { DOGRULANIYOR: "DOĞRULANIYOR", KILITLI: "KİLİTLİ", SUPHELI: "ŞÜPHELİ", KAYIP: "KAYIP" };
 const AVCI = { acik: false, ayar: { ...AVCI_VARSAYILAN }, hedef: null, kilitBas: null, kilitBildirildi: false,
   son: new Map(), hedefler: [], zamanlar: [], kare: 0, W: 0, H: 0, yoksay: new Set() };   // yoksay: elle bırakılan kimlikler (otomatik kilit almaz)
 try { Object.assign(AVCI.ayar, JSON.parse(localStorage.getItem("gozcu_avci") || "{}")); } catch {}
@@ -662,6 +704,14 @@ function avciKur() {
   <aside class="av-panel av-sol">
     <h3>ALGILAMA</h3>${aralik("conf", "Güven eşiği", .05, .9, .05)}${aralik("iou", "NMS örtüşme (IoU)", .3, .9, .05)}
     <label>Kamera giriş boyutu<select id="a_kameraPx"></select></label>${kutu("ongoru", "Hareket öngörüsü (gecikme telafisi)")}
+    <h3>ALGILAMA DÖNGÜSÜ</h3>
+    <label title="Kameradan istenen kare hızı; sunucuya da saniyede en fazla bu kadar kare gönderilir">Kamera FPS<select id="a_kameraFps">${[10, 15, 24, 30, 60].map(f => `<option value="${f}">${f} FPS</option>`).join("")}</select></label>
+    ${kutu("motor", "Akıllı döngü (YOLO + takipçi)")}
+    <label>Takipçi<select id="a_takipci"><option value="vit">ViT (önerilen)</option><option value="csrt">CSRT</option><option value="yok">Takipçisiz (YOLO + Kalman)</option></select></label>
+    ${aralik("taramaHz", "Tarama sıklığı (ararken)", 1, 30, 1)}${aralik("dogrulamaHz", "Doğrulama sıklığı (kilitliyken)", .5, 15, .5)}
+    ${aralik("cevreHz", "Kilitliyken çevre taraması", 0, 5, .5)}${aralik("dogEsik", "Doğrulama güveni", .3, .95, .05)}
+    ${aralik("dogN", "Doğrulama penceresi N", 2, 10, 1)}${aralik("dogM", "…en az M kez görülmeli", 1, 10, 1)}
+    ${aralik("roiKat", "Arama bölgesi (× kutu)", 1.5, 5, .5)}
     <h3>HEDEF SINIFLARI</h3><div id="a_siniflar"></div>
     <h3>KİLİT</h3>
     <label>Öncelik<select id="a_oncelik"><option value="merkez">Merkeze en yakın</option><option value="guven">En yüksek güven</option><option value="boyut">En büyük</option></select></label>
@@ -678,13 +728,13 @@ function avciKur() {
     <h3>OLAY KAYDI</h3><ol class="av-kayit" id="avKayit"></ol>
   </aside>`;
   document.body.append(d);
-  const bicim = { conf: v => (+v).toFixed(2), iou: v => (+v).toFixed(2), kilitSn: v => `${(+v).toFixed(1)} sn`, birakSn: v => `${(+v).toFixed(1)} sn` };
+  const bicim = AVCI_BICIM;
   for (const k of Object.keys(bicim)) $(`#a_${k}`).oninput = e => {
     AVCI.ayar[k] = +e.target.value; $(`#o_${k}`).textContent = bicim[k](e.target.value); avciKaydet();
     if (k === "conf") { $("#esik").value = e.target.value; $("#esikDeger").textContent = bicim.conf(e.target.value); }
   };
-  for (const k of ["oto", "ayna", "nisangah", "digerleri", "ongoru"]) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.checked; avciKaydet(); avciUygula(); };
-  for (const k of ["oncelik", "renk", "kameraPx"]) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.value; avciKaydet(); avciUygula(); };
+  for (const k of AVCI_KUTULAR) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.checked; avciKaydet(); avciUygula(); };
+  for (const k of AVCI_SECIMLER) $(`#a_${k}`).onchange = e => { AVCI.ayar[k] = e.target.value; avciKaydet(); avciUygula(); };
   $("#a_varsayilan").onclick = () => { AVCI.ayar = { ...AVCI_VARSAYILAN }; avciKaydet(); avciUygula(); };
   $("#avKapat").onclick = avciKapat;
   $("#avSahne").onclick = e => {
@@ -700,11 +750,12 @@ const alan = k => (k.x2 - k.x1) * (k.y2 - k.y1);
 
 function avciUygula() {
   const a = AVCI.ayar;
-  for (const k of ["conf", "iou", "kilitSn", "birakSn"]) { $(`#a_${k}`).value = a[k]; $(`#a_${k}`).dispatchEvent(new Event("input")); }
+  for (const k of Object.keys(AVCI_BICIM)) { $(`#a_${k}`).value = a[k]; $(`#a_${k}`).dispatchEvent(new Event("input")); }
+  kameraFpsUygula();
   $("#a_kameraPx").innerHTML = pxSecenekleri();
   hizKontrolYaz();   // önce: geçersiz kameraPx'i sıfırlar
-  for (const k of ["oto", "ayna", "nisangah", "digerleri", "ongoru"]) $(`#a_${k}`).checked = a[k];
-  for (const k of ["oncelik", "renk", "kameraPx"]) $(`#a_${k}`).value = a[k];
+  for (const k of AVCI_KUTULAR) $(`#a_${k}`).checked = a[k];
+  for (const k of AVCI_SECIMLER) $(`#a_${k}`).value = a[k];
   $("#avci").style.setProperty("--hud", HUD_RENK[a.renk] || HUD_RENK.yesil);
   $("#avSahne").classList.toggle("ayna", a.ayna);
   const adlar = RAPOR.sinif_adlari || [];
@@ -740,8 +791,10 @@ function avciKapat() {
   if (!$("#canliKart")?.classList.contains("buyuk")) document.body.style.overflow = "";
   kayitEkle("Avcı modu kapandı");
 }
+const motorAcik = () => AVCI.acik && AVCI.ayar.motor;
 function kilitle(id, neden) {
   if (id == null || id === AVCI.hedef) return;
+  if (motorAcik()) { AVCI.komut = `&sec=${id}`; const k = AVCI.son.get(id); kayitEkle(`#${id} ${k ? k.ad : ""} hedef seçildi (${neden})`); return; }
   AVCI.yoksay.delete(id);
   AVCI.hedef = id; AVCI.kilitBas = AVCI.son.get(id) && performance.now() - AVCI.son.get(id).t < 300 ? performance.now() : null;
   AVCI.kilitBildirildi = false;
@@ -749,6 +802,7 @@ function kilitle(id, neden) {
 }
 function birak(neden) {
   if (AVCI.hedef == null) return;
+  if (motorAcik()) { AVCI.komut = "&birak=1"; kayitEkle(`#${AVCI.hedef} kilit bırakıldı (${neden})`, "kayip"); return; }
   if (neden === "elle") AVCI.yoksay.add(AVCI.hedef);
   kayitEkle(`#${AVCI.hedef} kilit bırakıldı (${neden})`, "kayip"); AVCI.hedef = null; AVCI.kilitBas = null;
 }
@@ -789,7 +843,10 @@ function avciCiz(cevap, yeni = true) {
     AVCI.kare++;
     AVCI.zamanlar.push(simdi); while (AVCI.zamanlar.length > 15) AVCI.zamanlar.shift();
     const z = AVCI.zamanlar, fps = z.length > 1 ? (z.length - 1) * 1000 / (z[z.length - 1] - z[0]) : 0;
-    $("#avTelemetri").textContent = `FPS ${fps.toFixed(1)} · MODEL ${cevap.sure_ms} ms · TUR ${Math.round(cevap.tur_ms)} ms · KARE ${AVCI.kare}` +
+    const i = cevap.istat;
+    const kfps = akis?.getVideoTracks()[0]?.getSettings().frameRate;
+    $("#avTelemetri").textContent = `KAMERA ${kfps ? Math.round(kfps) : "?"} FPS · İŞLEME ${fps.toFixed(1)} FPS · ${cevap.motor ? "MOTOR" : "MODEL"} ${cevap.sure_ms} ms · TUR ${Math.round(cevap.tur_ms)} ms · KARE ${AVCI.kare}` +
+      (cevap.motor ? ` · YOLO ${i.yolo_hz}/sn (tam ${i.yolo_tam} · bölge ${i.yolo_bolge}) · TAKİP ${cevap.takip_ms} ms · TASARRUF %${i.tasarruf}` : "") +
       (a.ongoru ? ` · ÖNGÖRÜ +${Math.round(Math.min(EN_COK_ONGORU_MS, simdi - cevap.t_kare))} ms` : "");
   }
 
@@ -801,21 +858,40 @@ function avciCiz(cevap, yeni = true) {
   }
   const hedefler = AVCI.hedefler = goster.filter(k => k.id != null && izinli(k));
 
-  // kilit durumu
-  let h = hedefler.find(k => k.id === AVCI.hedef);
-  if (AVCI.hedef != null && !h) {
-    const s = AVCI.son.get(AVCI.hedef);
-    if (!s || simdi - s.t > a.birakSn * 1000) birak("hedef kayıp"); else { AVCI.kilitBas = null; AVCI.kilitBildirildi = false; }
+  // kilit durumu: akıllı döngüde kararı sunucudaki motor verir (doğrulama kuralı, takipçi, kayıp/yeniden yakalama);
+  // değilse tarayıcıdaki basit kilit (kimlik kilitSn boyunca görülürse kilitli)
+  let h, ilerleme, durum;
+  if (cevap.motor) {
+    h = goster.find(k => k.hedef) || null;
+    AVCI.hedef = h ? h.id : null;
+    const d = cevap.dogrulama;
+    ilerleme = cevap.durum === "DOGRULANIYOR" ? Math.min(1, d.gorulen / d.m) : h ? 1 : 0;
+    durum = MOTOR_DURUM[cevap.durum] || (hedefler.length ? "ARANIYOR" : "HEDEF YOK");
+    if (yeni && cevap.durum !== AVCI.motorDurum) {
+      const once = AVCI.motorDurum; AVCI.motorDurum = cevap.durum;
+      const ad = h ? `#${h.id} ${h.ad}` : "";
+      if (cevap.durum === "DOGRULANIYOR") kayitEkle(`${ad} doğrulanıyor`);
+      else if (cevap.durum === "KILITLI") { if (once !== "SUPHELI" && once !== "KAYIP") AVCI.kilitBas = simdi; kayitEkle(`${ad} ${once === "DOGRULANIYOR" ? `KİLİTLENDİ (${d.gorulen}/${d.n} · güven ${d.ort_guven})` : "yeniden yakalandı"}`); }
+      else if (cevap.durum === "SUPHELI") kayitEkle(`${ad} şüpheli — bölgesel arama`, "kayip");
+      else if (cevap.durum === "KAYIP") kayitEkle(`${ad} KAYIP — geniş arama`, "kayip");
+      else if (once === "KAYIP" || once === "DOGRULANIYOR") kayitEkle(`hedef bırakıldı (${once === "KAYIP" ? "bulunamadı" : "doğrulanamadı"})`, "kayip");
+    }
+  } else {
+    h = hedefler.find(k => k.id === AVCI.hedef);
+    if (AVCI.hedef != null && !h) {
+      const s = AVCI.son.get(AVCI.hedef);
+      if (!s || simdi - s.t > a.birakSn * 1000) birak("hedef kayıp"); else { AVCI.kilitBas = null; AVCI.kilitBildirildi = false; }
+    }
+    const otoAday = hedefler.filter(k => !AVCI.yoksay.has(k.id));
+    if (AVCI.hedef == null && a.oto && otoAday.length) { kilitle(oncelikli(otoAday)[0].id, "otomatik"); h = hedefler.find(k => k.id === AVCI.hedef); }
+    if (h && AVCI.kilitBas == null) AVCI.kilitBas = simdi;
+    ilerleme = h ? Math.min(1, (simdi - AVCI.kilitBas) / (a.kilitSn * 1000)) : 0;
+    durum = AVCI.hedef == null ? (hedefler.length ? "ARANIYOR" : "HEDEF YOK") : !h ? "KAYIP" : ilerleme < 1 ? "TAKİP" : "KİLİTLİ";
+    if (durum === "KİLİTLİ" && !AVCI.kilitBildirildi) { AVCI.kilitBildirildi = true; kayitEkle(`#${h.id} ${h.ad} KİLİTLENDİ`); }
   }
-  const otoAday = hedefler.filter(k => !AVCI.yoksay.has(k.id));
-  if (AVCI.hedef == null && a.oto && otoAday.length) { kilitle(oncelikli(otoAday)[0].id, "otomatik"); h = hedefler.find(k => k.id === AVCI.hedef); }
-  if (h && AVCI.kilitBas == null) AVCI.kilitBas = simdi;
-  const ilerleme = h ? Math.min(1, (simdi - AVCI.kilitBas) / (a.kilitSn * 1000)) : 0;
-  const durum = AVCI.hedef == null ? (hedefler.length ? "ARANIYOR" : "HEDEF YOK") : !h ? "KAYIP" : ilerleme < 1 ? "TAKİP" : "KİLİTLİ";
-  if (durum === "KİLİTLİ" && !AVCI.kilitBildirildi) { AVCI.kilitBildirildi = true; kayitEkle(`#${h.id} ${h.ad} KİLİTLENDİ`); }
 
   // çizim
-  const hud = HUD_RENK[a.renk] || HUD_RENK.yesil, DR = { TAKİP: "#ffb021", KİLİTLİ: "#ff3b3b", KAYIP: "#8b98a5" };
+  const hud = HUD_RENK[a.renk] || HUD_RENK.yesil, DR = { TAKİP: "#ffb021", DOĞRULANIYOR: "#ffb021", KİLİTLİ: "#ff3b3b", ŞÜPHELİ: "#ff7a3d", KAYIP: "#8b98a5" };
   const kal = Math.max(2, W / 450), px = Math.max(14, Math.round(W / 62));
   ctx.clearRect(0, 0, W, H);
   ctx.font = `600 ${px}px ui-monospace, Consolas, monospace`; ctx.textBaseline = "bottom";
