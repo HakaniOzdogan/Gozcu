@@ -68,16 +68,23 @@ Path("/content/BITTI").write_text("ok")
 '''
 
 
-def baslat(ad: str, ayar_json: str):
+def hazirla_ve_egit(ad: str, ayar_json: str):
+    """Arka planda: veriyi aç, paketi kur, eğitimi çalıştır. Bu sürecin PID'i 'çalışıyor' sayılır."""
     if not (VERI / "data.yaml").exists():
         with zipfile.ZipFile("/content/veri.zip") as z:
             z.extractall(VERI)
         os.remove("/content/veri.zip")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", ULTRALYTICS], check=True)
+    subprocess.run([sys.executable, "-u", "/content/egit.py", ad, ayar_json])
+
+
+def baslat(ad: str, ayar_json: str):
+    # 08/10: veri açma + pip kurulumu exec zaman aşımını (900 sn) aşıyordu → izleme oturumu kapatıyordu.
+    # Artık her şey ayrık bir süreçte; bu komut hemen döner.
     Path("/content/egit.py").write_text(EGIT)
     Path("/content/BITTI").unlink(missing_ok=True)
     with open(LOG, "a") as log:
-        p = subprocess.Popen([sys.executable, "-u", "/content/egit.py", ad, ayar_json],
+        p = subprocess.Popen([sys.executable, "-u", "/content/colab_isci.py", "hazirla_ve_egit", ad, ayar_json],
                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     PID.write_text(str(p.pid))
     print(json.dumps({"basladi": True, "pid": p.pid}))
@@ -101,5 +108,7 @@ def durum(ad: str):
 if __name__ == "__main__":
     if sys.argv[1] == "baslat":
         baslat(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "hazirla_ve_egit":
+        hazirla_ve_egit(sys.argv[2], sys.argv[3])
     else:
         durum(sys.argv[2])
